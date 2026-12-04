@@ -3,9 +3,9 @@
 import { motion, type MotionProps } from "framer-motion";
 import { cn } from "@/lib/utils";
 import ContentContainer from "@/components/common-ui/containers/ContentContainer";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Volume2, VolumeX, CheckCircle2, Film, ArrowRight } from "lucide-react";
+import { Volume2, VolumeX, CheckCircle2, Film, ArrowRight, Maximize2, Minimize2 } from "lucide-react";
 
 type VideoSectionProps = {
   className?: string;
@@ -32,7 +32,23 @@ export default function VideoSection({
   const [videoError, setVideoError] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const playerContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      const doc = document as Document & { webkitFullscreenElement?: Element | null };
+      setIsFullscreen(Boolean(doc.fullscreenElement || doc.webkitFullscreenElement));
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener("webkitfullscreenchange", handleFullscreenChange);
+    };
+  }, []);
 
   const togglePlay = () => {
     if (videoRef.current) {
@@ -54,6 +70,43 @@ export default function VideoSection({
       if (!nextMuted && videoRef.current.paused) {
         videoRef.current.play();
         setIsPlaying(true);
+      }
+    }
+  };
+
+  const toggleFullscreen = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    const container = playerContainerRef.current as
+      | (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> | void })
+      | null;
+    const video = videoRef.current as
+      | (HTMLVideoElement & {
+          webkitEnterFullscreen?: () => void;
+          webkitExitFullscreen?: () => void;
+        })
+      | null;
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+
+    try {
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        if (doc.exitFullscreen) {
+          await doc.exitFullscreen();
+        } else if (doc.webkitExitFullscreen) {
+          await doc.webkitExitFullscreen();
+        }
+      } else if (container?.requestFullscreen) {
+        await container.requestFullscreen();
+      } else if (container?.webkitRequestFullscreen) {
+        await container.webkitRequestFullscreen();
+      } else if (video?.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+      }
+    } catch {
+      if (video?.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
       }
     }
   };
@@ -131,10 +184,21 @@ export default function VideoSection({
             >
           <div className="rounded-xl overflow-hidden bg-black">
           {src && !videoError ? (
-            <div className="relative group">
+            <div
+              ref={playerContainerRef}
+              className={cn(
+                "relative group bg-black",
+                isFullscreen && "w-screen h-screen flex items-center justify-center"
+              )}
+            >
               <video
                 ref={videoRef}
-                className={cn("w-full h-auto aspect-video object-contain bg-black", videoClassName)}
+                className={cn(
+                  isFullscreen
+                    ? "w-full h-full object-contain bg-black"
+                    : "w-full h-auto aspect-video object-contain bg-black",
+                  videoClassName
+                )}
                 poster={poster}
                 muted={isMuted}
                 loop
@@ -191,41 +255,46 @@ export default function VideoSection({
                 </motion.div>
               </motion.div>
 
-              <motion.div 
-                className="absolute top-4 right-4 bg-black/60 rounded-full px-3 py-1 pointer-events-none"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.2 }}
-              >
-                <span className="text-white text-sm">
-                  {isPlaying ? "▶" : "⏸"}
-                </span>
-              </motion.div>
+              {/* Bottom-Right Controls: Sound + Fullscreen */}
+              <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  aria-label={isMuted ? "Unmute video" : "Mute video"}
+                  className={cn(
+                    "flex items-center gap-2 rounded-full px-3.5 py-2 text-xs sm:text-sm font-medium text-white shadow-lg backdrop-blur-sm transition-all duration-200",
+                    isMuted
+                      ? "bg-black/75 hover:bg-black/90"
+                      : "bg-blue-600/90 hover:bg-blue-700"
+                  )}
+                >
+                  {isMuted ? (
+                    <>
+                      <VolumeX className="w-4 h-4" />
+                      <span>Tap for sound</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="w-4 h-4" />
+                      <span>Sound on</span>
+                    </>
+                  )}
+                </button>
 
-              {/* Mute / Unmute Button */}
-              <button
-                type="button"
-                onClick={toggleMute}
-                aria-label={isMuted ? "Unmute video" : "Mute video"}
-                className={cn(
-                  "absolute bottom-4 right-4 z-20 flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-lg backdrop-blur-sm transition-all duration-200",
-                  isMuted
-                    ? "bg-black/75 hover:bg-black/90"
-                    : "bg-blue-600/90 hover:bg-blue-700"
-                )}
-              >
-                {isMuted ? (
-                  <>
-                    <VolumeX className="w-4 h-4" />
-                    <span>Tap for sound</span>
-                  </>
-                ) : (
-                  <>
-                    <Volume2 className="w-4 h-4" />
-                    <span>Sound on</span>
-                  </>
-                )}
-              </button>
+                <button
+                  type="button"
+                  onClick={toggleFullscreen}
+                  aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+                  title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                  className="flex items-center justify-center rounded-full bg-black/75 hover:bg-black/90 p-2 sm:p-2.5 text-white shadow-lg backdrop-blur-sm transition-all duration-200"
+                >
+                  {isFullscreen ? (
+                    <Minimize2 className="w-4 h-4" />
+                  ) : (
+                    <Maximize2 className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
             </div>
           ) : (
             <div className="aspect-video flex items-center justify-center bg-gradient-to-br from-primary/5 to-muted">
