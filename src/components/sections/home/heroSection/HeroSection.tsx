@@ -138,7 +138,7 @@ export default function HeroSection({
             </motion.div>
 
             {/* ── DESKTOP: Two-column layout (md+) ── */}
-            <div className="hidden md:flex min-h-[calc(100svh-80px)] items-center -mt-0">
+            <div className="hidden md:flex min-h-[min(calc(100svh-80px),700px)] items-center py-8 -mt-0">
     <ContentContainer className="pt-0 pb-10">
                     <motion.div
                         variants={containerVariants}
