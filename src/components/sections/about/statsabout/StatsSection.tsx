@@ -86,8 +86,8 @@ const StatsItem = ({ number, label, index }: {
 const StatsSection = ({ statsData, videoSrc }: StatsAboutProps) => {
   const [isVideoOpen, setIsVideoOpen] = useState(false)
   
-  // Use the provided videoSrc or default to aboutVideoData
-  const videoPath = videoSrc || "/images/samplevideo.mp4"; // Assuming it's .mp4
+  // Use the provided videoSrc or default clinic video
+  const videoPath = videoSrc || "/videos/srinivas-tv-edit.mp4";
 
   // All 6 stats
   const allStats = [
