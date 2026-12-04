@@ -4,6 +4,6 @@ export interface VideoData {
 }
 
 export const videoData: VideoData = {
-  videoUrl: "/videos/samplevideo.mp4",
+  videoUrl: "/videos/srinivas-tv-edit.mp4",
   videoPoster: "", // Optional
 };

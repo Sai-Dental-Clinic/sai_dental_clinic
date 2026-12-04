@@ -165,6 +165,38 @@ const Footer = () => {
               </Link>
             </div>
           </div>
+          <div className="mt-4 pt-4 border-t border-gray-800/60 text-center">
+            <p className="text-xs text-gray-500">
+              Website by{" "}
+              <a
+                href="https://wa.me/919442264404"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Contact Vijayalakshmi on WhatsApp"
+                className="text-gray-400 hover:text-white transition-colors"
+              >
+                Vijayalakshmi
+              </a>{" "}
+              |{" "}
+              <a
+                href="https://share.google/BbzqkvV0yRnpgWSsH"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Digitech Solutions, Mayiladuthurai - Website Designer"
+                className="text-gray-400 hover:text-white transition-colors"
+              >
+                Digitech Solutions, Mayiladuthurai
+              </a>{" "}
+              ·{" "}
+              <a
+                href="tel:+919442264404"
+                title="Call Digitech Solutions"
+                className="text-gray-400 hover:text-white transition-colors"
+              >
+                +91 94422 64404
+              </a>
+            </p>
+          </div>
         </ContentContainer>
       </div>
     </footer>
