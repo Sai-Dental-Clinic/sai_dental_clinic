@@ -151,7 +151,7 @@ const Footer = () => {
 
       {/* Bottom Bar */}
       <div className="border-t border-gray-800">
-        <ContentContainer className="py-6 px-4 sm:px-0">
+        <ContentContainer className="pt-6 pb-40 md:py-6 px-4 sm:px-0">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <p className="text-gray-400 text-sm">
               © {currentYear} SAI Dental Clinic. All Rights Reserved.

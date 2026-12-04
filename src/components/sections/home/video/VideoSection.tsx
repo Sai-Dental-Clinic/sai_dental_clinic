@@ -64,26 +64,26 @@ export default function VideoSection({
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-200/50 to-transparent" />
       
       <ContentContainer className='items-center justify-center'>
-        <div className="w-full lg:grid lg:grid-cols-12 lg:gap-10 xl:gap-12 lg:items-center">
-          {/* Desktop-only spotlight copy beside the video (keeps mobile layout untouched) */}
+        <div className="w-full flex flex-col gap-8 lg:grid lg:grid-cols-12 lg:gap-10 xl:gap-12 lg:items-center">
+          {/* Spotlight copy (stacked above video on mobile, left column on desktop) */}
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="hidden lg:flex lg:flex-col lg:col-span-5 space-y-5 text-left"
+            className="flex flex-col lg:col-span-5 space-y-4 lg:space-y-5 text-left"
           >
             <span className="inline-flex items-center gap-2 self-start rounded-full bg-blue-100/80 px-3.5 py-1 text-xs font-semibold tracking-wide text-blue-700 uppercase">
               <Film className="w-3.5 h-3.5" />
               Featured Clinic Film
             </span>
 
-            <h2 className="text-3xl xl:text-4xl font-bold text-gray-900 leading-tight">
+            <h2 className="text-2xl sm:text-3xl xl:text-4xl font-bold text-gray-900 leading-tight">
               Precision Care &amp; Confident Smiles with{" "}
               <span className="text-blue-600">Dr. Srinivas S K</span>
             </h2>
 
-            <p className="text-gray-600 text-base leading-relaxed">
+            <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
               Step inside SAI Dental Clinic in Mayiladuthurai. Watch how
               Dr. Srinivas S K and our specialist team combine modern dental
               technology, painless techniques, and warm, patient-first care.
