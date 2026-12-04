@@ -29,12 +29,13 @@ const VideoModal = ({ isOpen, onClose, videoSrc }: {
           </svg>
         </button>
         
-        <div className="aspect-video">
+        <div className="aspect-video bg-black">
           <video
             src={videoSrc}
             controls
             autoPlay
-            className="w-full h-full object-cover"
+            playsInline
+            className="w-full h-full object-contain bg-black"
           >
             Your browser does not support the video tag.
           </video>
