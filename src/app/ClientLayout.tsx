@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import dynamic from "next/dynamic"
+import NewYearWish from './NewYearWish'
 import Header from "@/components/Header"
 import Footer from "@/components/Footer"
 import GoogleReviews from "@/components/common-ui/google-reviews/GoogleReviews"
@@ -30,7 +31,7 @@ export default function ClientLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const pathname = usePathname()
-  const [celebrateTrigger, setCelebrateTrigger] = useState(false)
+  const [phase, setPhase] = useState<"waiting" | "wish" | "anniversary" | "done">("waiting")
 
   useEffect(() => {
     const t = setTimeout(() => window.scrollTo(0, 0), 50)
@@ -38,9 +39,13 @@ export default function ClientLayout({
   }, [pathname])
 
   useEffect(() => {
-    const t = setTimeout(() => setCelebrateTrigger(true), 1000)
+    if (phase !== "waiting") return
+    const now = Date.now()
+    const seasonal = pathname === "/" && now >= Date.parse("2026-12-28T00:00:00+05:30")
+      && now < Date.parse("2027-01-08T00:00:00+05:30")
+    const t = setTimeout(() => setPhase(seasonal ? "wish" : "anniversary"), 1000)
     return () => clearTimeout(t)
-  }, [])
+  }, [pathname, phase])
 
   return (
     <>
@@ -54,11 +59,12 @@ export default function ClientLayout({
       <Footer />
 
       <CelebrationOverlay
-        trigger={celebrateTrigger}
+        trigger={phase === "anniversary"}
         duration={10000}
-        onClose={() => setCelebrateTrigger(false)}
+        onClose={() => setPhase("done")}
       />
 
+      {phase === "wish" && <NewYearWish onDone={() => setPhase("anniversary")} />}
       <ConsultationFloat />
       <div className="fixed bottom-4 right-4 z-[9999] isolate">
         <ChatBotFloat />
